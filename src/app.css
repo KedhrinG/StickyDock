@@ -1,0 +1,213 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light dark;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body.is-floating-note,
+body.is-floating-note #app {
+  background: transparent !important;
+  overflow: hidden;
+}
+
+.noto-emoji {
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+}
+
+.sticky-prose .ProseMirror::selection,
+.sticky-prose .ProseMirror *::selection {
+  background-color: rgba(59, 130, 246, 0.25);
+}
+
+.sticky-card-prose p {
+  margin: 0.15em 0;
+}
+.sticky-card-prose h1,
+.sticky-card-prose h2,
+.sticky-card-prose h3 {
+  font-weight: 700;
+  margin: 0.2em 0 0.1em;
+}
+.sticky-card-prose ul {
+  list-style-type: disc;
+  padding-left: 1.2em;
+  margin: 0.15em 0;
+}
+.sticky-card-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.2em;
+  margin: 0.15em 0;
+}
+.sticky-card-prose mark {
+  border-radius: 3px;
+  padding: 0 0.2em;
+}
+.sticky-card-prose code {
+  background: rgba(15, 23, 42, 0.12);
+  padding: 0.05em 0.3em;
+  border-radius: 4px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+/* TipTap / ProseMirror rich sticky note styling */
+.sticky-prose .ProseMirror {
+  outline: none;
+  min-height: 100%;
+  line-height: 1.55;
+  word-break: break-word;
+  font-family: inherit;
+}
+
+.sticky-prose .ProseMirror p {
+  margin: 0.25em 0;
+}
+
+.sticky-prose .ProseMirror h1 {
+  font-size: 1.35em;
+  font-weight: 700;
+  margin: 0.4em 0 0.2em;
+}
+
+.sticky-prose .ProseMirror h2 {
+  font-size: 1.18em;
+  font-weight: 700;
+  margin: 0.35em 0 0.15em;
+}
+
+.sticky-prose .ProseMirror h3 {
+  font-size: 1.05em;
+  font-weight: 700;
+  margin: 0.3em 0 0.15em;
+}
+
+.sticky-prose .ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.35em;
+  margin: 0.3em 0;
+}
+
+.sticky-prose .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.35em;
+  margin: 0.3em 0;
+}
+
+.sticky-prose .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.25em;
+}
+
+.sticky-prose .ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45em;
+  margin: 0.2em 0;
+}
+
+.sticky-prose .ProseMirror ul[data-type="taskList"] li > label {
+  flex: 0 0 auto;
+  margin-top: 0.22em;
+  user-select: none;
+}
+
+.sticky-prose .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  cursor: pointer;
+  accent-color: #f59e0b;
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.sticky-prose .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.sticky-prose .ProseMirror blockquote {
+  border-left: 3px solid currentColor;
+  opacity: 0.85;
+  padding-left: 0.75em;
+  margin: 0.4em 0;
+}
+
+.sticky-prose .ProseMirror code {
+  background: rgba(15, 23, 42, 0.12);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.sticky-prose .ProseMirror pre {
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  padding: 0.6em 0.75em;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 0.45em 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+}
+
+.sticky-prose .ProseMirror pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.sticky-prose .ProseMirror mark {
+  border-radius: 3px;
+  padding: 0.05em 0.2em;
+}
+
+.sticky-prose .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 0.4em 0;
+}
+
+.sticky-prose .ProseMirror hr {
+  border: none;
+  border-top: 1px solid currentColor;
+  opacity: 0.25;
+  margin: 0.6em 0;
+}
+
+.sticky-prose .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  opacity: 0.45;
+  pointer-events: none;
+  height: 0;
+}
+
+/* Crisp desktop scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}

@@ -1,0 +1,16 @@
+name: Feedback / Feature Request
+description: Suggest an improvement, share feedback, or request a feature
+title: "[Feedback]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see or improve?
+      description: Describe your idea or feedback in plain words.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Why would this help your workflow?

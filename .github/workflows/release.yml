@@ -1,0 +1,58 @@
+name: Release StickyDock (Windows)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Ensure Strawberry Perl for vendored OpenSSL
+        shell: pwsh
+        run: |
+          if (Test-Path "C:\Strawberry\perl\bin\perl.exe") {
+            echo "C:\Strawberry\perl\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          } else {
+            choco install strawberryperl -y
+            echo "C:\Strawberry\perl\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build, sign, and publish GitHub Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          STICKYDOCK_AUTH_BROKER_URL: ${{ secrets.STICKYDOCK_AUTH_BROKER_URL }}
+          STICKYDOCK_GOOGLE_CLIENT_ID: ${{ secrets.STICKYDOCK_GOOGLE_CLIENT_ID }}
+          STICKYDOCK_GOOGLE_CLIENT_SECRET: ${{ secrets.STICKYDOCK_GOOGLE_CLIENT_SECRET }}
+          OPENSSL_NO_ASM: "1"
+        with:
+          tagName: v__VERSION__
+          releaseName: StickyDock v__VERSION__
+          releaseBody: "Windows installers and auto-updater manifest (`latest.json`) for StickyDock v__VERSION__."
+          releaseDraft: false
+          prerelease: false

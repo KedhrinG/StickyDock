@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy — StickyDock</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+        line-height: 1.65;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 48px 24px;
+      }
+      h1, h2 { color: #f8fafc; }
+      h1 { margin-top: 0; }
+      h2 { margin-top: 28px; font-size: 18px; color: #fbbf24; }
+      a { color: #93c5fd; }
+      code {
+        background: #1e293b;
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 0.92em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p><a href="/">&larr; Back to StickyDock</a></p>
+      <h1>StickyDock Privacy Policy</h1>
+      <p><strong>Effective Date:</strong> December 16, 2026</p>
+
+      <p>
+        StickyDock is a local-first open-source Windows desktop sticky notes application. Your notes,
+        attachments, and settings are stored locally on your own Windows device in SQLite (or
+        encrypted locally with SQLCipher AES-256 when Vault Encryption is enabled).
+      </p>
+
+      <h2>1. Data We Collect</h2>
+      <p>
+        StickyDock operates completely offline by default and includes zero telemetry, analytics,
+        advertising SDKs, or tracking. The StickyDock team does not operate any database of your notes
+        or personal information.
+      </p>
+
+      <h2>2. Optional Google Account Integration</h2>
+      <p>
+        If you choose to connect your Google Account inside StickyDock, the application requests only
+        minimal, non-sensitive OAuth scopes:
+      </p>
+      <ul>
+        <li>
+          <code>https://www.googleapis.com/auth/drive.file</code> — To create and sync only StickyDock's
+          own note/media backup files and Docs exported by you. StickyDock cannot read or access unrelated
+          files in your Google Drive.
+        </li>
+        <li>
+          <code>https://www.googleapis.com/auth/drive.appdata</code> — To store your optional encrypted
+          vault recovery key in StickyDock's hidden application data folder.
+        </li>
+        <li>
+          <code>https://www.googleapis.com/auth/userinfo.email</code> — Strictly to display which Google
+          account is currently signed in inside StickyDock Settings.
+        </li>
+      </ul>
+
+      <h2>3. Stateless OAuth Broker</h2>
+      <p>
+        When signing in with Google from the StickyDock desktop app, our hosted Vercel OAuth handshake
+        endpoint exchanges the temporary Google authorization code for OAuth tokens and immediately
+        returns them directly to your local StickyDock application over localhost. We do not log,
+        persist, or retain your OAuth tokens, email address, or Google Drive data on our servers.
+        Your refresh token is stored locally inside Windows Credential Manager on your own PC.
+      </p>
+
+      <h2>4. Google API Services User Data Policy</h2>
+      <p>
+        StickyDock's use and transfer to any other app of information received from Google APIs adheres
+        to the
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+        including the Limited Use requirements. StickyDock does not share, sell, or use Google user
+        data for advertising or AI training.
+      </p>
+
+      <h2>5. Revoking Access &amp; Contact</h2>
+      <p>
+        You may disconnect Google Sync at any time from StickyDock Settings or revoke StickyDock's
+        access from your <a href="https://myaccount.google.com/permissions">Google Account Permissions</a>.
+        For questions or support, please open an issue on
+        <a href="https://github.com/KedhrinG/StickyDock/issues">GitHub</a>.
+      </p>
+    </main>
+  </body>
+</html>

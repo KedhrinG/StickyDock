@@ -1,0 +1,67 @@
+[package]
+name = "stickydock"
+version = "1.0.0"
+description = "Ultra-lightweight offline-first Windows desktop sticky note application"
+authors = ["StickyDock Contributors"]
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "stickydock_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+url = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.44", features = ["bundled-sqlcipher-vendored-openssl"] }
+uuid = { version = "1", features = ["v4"] }
+sha2 = "0.10"
+hex = "0.4"
+thiserror = "2"
+parking_lot = "0.12"
+argon2 = { version = "0.5", features = ["zeroize"] }
+aes-gcm = { version = "0.10", features = ["zeroize"] }
+zeroize = { version = "1.8", features = ["derive"] }
+rand = "0.8"
+base64 = "0.22"
+bip39 = { version = "2.2", features = ["zeroize"] }
+reqwest = { version = "0.12", features = ["json", "multipart"] }
+keyring = { version = "3.6", features = ["windows-native"] }
+urlencoding = "2.1"
+tokio = { version = "1", features = ["net", "io-util", "time", "sync", "macros"] }
+rfd = "0.15"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Shell",
+    "Win32_Security_Cryptography",
+    "Win32_System_RemoteDesktop",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_System_SystemInformation",
+    "Win32_System_LibraryLoader",
+    "Win32_System_WinRT",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Dwm",
+    "Win32_UI_Accessibility",
+    "Win32_System_Threading",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Registry",
+    "Security_Credentials_UI",
+    "Foundation",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 4
+strip = true

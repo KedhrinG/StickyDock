@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StickyDock — Ultra-Lightweight Windows Sticky Notes</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #fbbf24;
+      }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+      .wrap {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 56px 24px;
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(251, 191, 36, 0.14);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-size: 42px;
+        line-height: 1.15;
+        margin: 16px 0 10px;
+      }
+      .byline {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 0 0 22px;
+      }
+      .byline a {
+        color: var(--text);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .byline a:hover {
+        text-decoration: underline;
+      }
+      p.lead {
+        font-size: 18px;
+        color: var(--muted);
+        margin: 0 0 26px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .cta {
+        display: inline-block;
+        padding: 12px 22px;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #0f172a;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .ghost {
+        display: inline-block;
+        padding: 12px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .note-box {
+        margin-top: 16px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .gallery {
+        margin-top: 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .gallery-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+      .shot-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px;
+      }
+      .shot-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.15);
+      }
+      .shot-cap {
+        margin-top: 10px;
+        font-size: 12.5px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-top: 38px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        color: var(--accent);
+      }
+      .card p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      footer {
+        margin-top: 52px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      footer a {
+        color: var(--text);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <span class="badge">Open-Source Windows Desktop App</span>
+      <h1>StickyDock</h1>
+      <p class="byline">
+        By <strong>Kedhrin</strong> with <strong>AntiGravity</strong> &middot;
+        <a href="https://x.com/Kedhrin">&#120143; @Kedhrin</a>
+      </p>
+      <p class="lead">
+        Ultra-lightweight, offline-first floating sticky notes for Windows with SQLCipher vault
+        encryption, Windows Hello unlock, active-program awareness, rich text &amp; textures, and
+        automatic Google Drive, Google Docs, or Local Folder sync.
+      </p>
+
+      <div class="actions">
+        <a class="cta" href="https://github.com/KedhrinG/StickyDock/releases/latest">
+          Download for Windows
+        </a>
+        <a class="ghost" href="https://github.com/KedhrinG/StickyDock">
+          View Source on GitHub
+        </a>
+        <a class="ghost" href="https://github.com/KedhrinG/StickyDock/issues">
+          Report Bug / Feedback
+        </a>
+      </div>
+      <p class="note-box">
+        First-time Windows install: if Windows SmartScreen prompts <em>"Windows protected your PC"</em>,
+        click <strong>More info &rarr; Run anyway</strong>. Future in-app auto-updates are signed and seamless.
+      </p>
+
+      <section class="gallery">
+        <figure class="shot-card" style="margin: 0;">
+          <img
+            src="/screenshots/dock-hub-dark.png"
+            alt="StickyDock Dock Hub in Dark Mode showing masonry notes, presets, app filters, and rich previews"
+          />
+          <figcaption class="shot-cap">
+            <strong>StickyDock Hub (Dark Mode)</strong> &mdash; Masonry &amp; list views, FTS5 instant search, Theme Presets &amp; Active Program Auto-Surface toggles
+          </figcaption>
+        </figure>
+
+        <div class="gallery-row">
+          <figure class="shot-card" style="margin: 0;">
+            <img
+              src="/screenshots/floating-note-rich.png"
+              alt="Borderless floating sticky note with rich text, checklists, embedded basalt reference image, and custom terrain texture"
+            />
+            <figcaption class="shot-cap">
+              <strong>Floating Rich Note</strong> &mdash; Sharp-edged borderless window, checklists, inline WebP images, custom textures &amp; app links
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" style="margin: 0;">
+            <img
+              src="/screenshots/floating-note-textures.png"
+              alt="StickyDock Color, Texture & Opacity Style Studio popover"
+            />
+            <figcaption class="shot-cap">
+              <strong>Texture &amp; Opacity Studio</strong> &mdash; Procedural SVG patterns or custom PNG/SVG textures with Tile, Fit, Cover, Stretch &amp; Opacity
+            </figcaption>
+          </figure>
+        </div>
+
+        <figure class="shot-card" style="margin: 0;">
+          <img
+            src="/screenshots/dock-hub-light.png"
+            alt="StickyDock Dock Hub in Light Mode matching Windows OS theme"
+          />
+          <figcaption class="shot-cap">
+            <strong>Match OS Theme</strong> &mdash; Automatically switches between Dark &amp; Light mode alongside Windows
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="grid">
+        <div class="card">
+          <h3>Local-First Speed</h3>
+          <p>Built on Rust, Tauri v2, and SQLite with FTS5 instant search, WAL mode, and sub-second startup.</p>
+        </div>
+        <div class="card">
+          <h3>Multi-Monitor &amp; App Aware</h3>
+          <p>Handles resolution/monitor changes automatically, plus Pin to Desktop, Always on Top, and App Auto-Surface.</p>
+        </div>
+        <div class="card">
+          <h3>Private Vault Encryption</h3>
+          <p>Optional SQLCipher AES-256 local encryption unlocked with Master Password, Windows Hello, or Google Recovery.</p>
+        </div>
+        <div class="card">
+          <h3>Instant Cloud or Folder Sync</h3>
+          <p>Auto-sync seamlessly via any local folder (OneDrive, Dropbox) or 1-click Google Drive &amp; Docs.</p>
+        </div>
+      </section>
+
+      <footer>
+        <span>By Kedhrin with AntiGravity</span>
+        <a href="https://x.com/Kedhrin">&#120143; @Kedhrin</a>
+        <a href="https://github.com/KedhrinG/StickyDock/issues">Feedback &amp; Bugs</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </footer>
+    </main>
+  </body>
+</html>
