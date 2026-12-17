@@ -421,4 +421,39 @@ mod tests {
         delete_custom_texture(&db1, &tex.id).expect("delete custom texture");
         assert_eq!(list_custom_textures(&db1).unwrap().len(), 0);
     }
+
+    #[test]
+    fn test_auto_hide_format_toolbar_default_and_persistence() {
+        assert!(AppSettings::default().auto_hide_format_toolbar);
+
+        // Legacy settings JSON missing autoHideFormatToolbar should default to true
+        let legacy_json = r#"{
+            "globalLightweightMode": false,
+            "minimizeToTray": true,
+            "autoCategorizeProgram": false,
+            "contextAutoSurface": false,
+            "excludedApps": [],
+            "autoLockMinutes": 0,
+            "dockViewMode": "masonry",
+            "hotkeys": {
+                "newNote": "Ctrl+Alt+N",
+                "toggleDock": "Ctrl+Alt+D",
+                "toggleLightweight": "Ctrl+Alt+L",
+                "toggleAllNotes": "Ctrl+Alt+H",
+                "lockVault": "Ctrl+Alt+Shift+L"
+            }
+        }"#;
+        let parsed: AppSettings = serde_json::from_str(legacy_json).expect("parse legacy settings");
+        assert!(parsed.auto_hide_format_toolbar);
+
+        // Saving false persists through SQLite
+        let db = Database::open_in_memory(None).expect("open db");
+        let mut cfg = get_settings(&db).expect("get default settings");
+        assert!(cfg.auto_hide_format_toolbar);
+        cfg.auto_hide_format_toolbar = false;
+        save_settings(&db, &cfg).expect("save settings");
+
+        let loaded = get_settings(&db).expect("reload settings");
+        assert!(!loaded.auto_hide_format_toolbar);
+    }
 }

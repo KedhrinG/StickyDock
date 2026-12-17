@@ -68,6 +68,27 @@
   let pendingMediaHashes: string[] | null = null;
   const unlisteners: Array<() => void> = [];
 
+  const GLOBAL_TOOLBAR_KEY = "stickydock:formatToolbarOpen";
+  const noteToolbarKey = (id: string) => `stickydock:formatToolbarOpen:${id}`;
+
+  function loadInitialToolbarOpen(id: string): boolean {
+    try {
+      const perNote = localStorage.getItem(noteToolbarKey(id));
+      if (perNote !== null) return perNote === "1";
+      const globalPref = localStorage.getItem(GLOBAL_TOOLBAR_KEY);
+      if (globalPref !== null) return globalPref === "1";
+    } catch {
+      // ignore storage failures
+    }
+    return false;
+  }
+
+  let autoHideFormatToolbar = $state(true);
+  let showFormatToolbar = $state(false);
+  let nativePickerActive = false;
+  let blurAutoHideTimer: ReturnType<typeof setTimeout> | undefined;
+  let nativePickerResetTimer: ReturnType<typeof setTimeout> | undefined;
+
   const palette = $derived(getContrastPalette(note?.colorHex ?? "#FEF08A"));
   const isRolledUp = $derived(Boolean(windowState?.isRolledUp));
   const zLayer = $derived<ZLayer>(windowState?.zLayer ?? "normal");
@@ -126,6 +147,20 @@
     globalLightweight = cfg.globalLightweightMode;
     compressImagesToWebp = cfg.compressImagesToWebp;
     webpQuality = cfg.webpQuality;
+    autoHideFormatToolbar = cfg.autoHideFormatToolbar;
+    showFormatToolbar = loadInitialToolbarOpen(noteId);
+  }
+
+  function toggleFormatToolbar() {
+    if (effectiveLightweight || isRolledUp) return;
+    showFormatToolbar = !showFormatToolbar;
+    try {
+      const val = showFormatToolbar ? "1" : "0";
+      localStorage.setItem(noteToolbarKey(noteId), val);
+      localStorage.setItem(GLOBAL_TOOLBAR_KEY, val);
+    } catch {
+      // ignore storage failures
+    }
   }
 
   async function handleImportTextureFile(file: File) {
@@ -232,6 +267,11 @@
       }
       pendingPatch = {};
       pendingMediaHashes = null;
+      try {
+        localStorage.removeItem(noteToolbarKey(note.id));
+      } catch {
+        // ignore storage failures
+      }
       await api.deleteNote(note.id);
     } finally {
       deleting = false;
@@ -314,11 +354,67 @@
   onMount(async () => {
     await loadAll();
 
-    const onBlur = () => void flushPendingSave();
+    const onBlur = () => {
+      void flushPendingSave();
+      if (!autoHideFormatToolbar || !showFormatToolbar || nativePickerActive) return;
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLSelectElement ||
+        (active instanceof HTMLInputElement &&
+          (active.type === "color" || active.type === "file"))
+      ) {
+        return;
+      }
+      if (blurAutoHideTimer) clearTimeout(blurAutoHideTimer);
+      blurAutoHideTimer = setTimeout(() => {
+        blurAutoHideTimer = undefined;
+        if (!document.hasFocus() && autoHideFormatToolbar && showFormatToolbar && !nativePickerActive) {
+          showFormatToolbar = false;
+          try {
+            localStorage.setItem(noteToolbarKey(noteId), "0");
+          } catch {
+            // ignore storage failures
+          }
+        }
+      }, 120);
+    };
+
+    const onFocus = () => {
+      if (blurAutoHideTimer) {
+        clearTimeout(blurAutoHideTimer);
+        blurAutoHideTimer = undefined;
+      }
+      if (nativePickerActive) {
+        if (nativePickerResetTimer) clearTimeout(nativePickerResetTimer);
+        nativePickerResetTimer = setTimeout(() => {
+          nativePickerResetTimer = undefined;
+          nativePickerActive = false;
+        }, 150);
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
+        !e.altKey &&
+        e.key.toLowerCase() === "f"
+      ) {
+        if (!isRolledUp && !effectiveLightweight) {
+          e.preventDefault();
+          toggleFormatToolbar();
+        }
+      }
+    };
+
     window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("keydown", onKeyDown);
 
     unlisteners.push(
       () => window.removeEventListener("blur", onBlur),
+      () => window.removeEventListener("focus", onFocus),
+      () => window.removeEventListener("keydown", onKeyDown),
       await api.onWindowStateChanged((ws) => {
         if (ws.noteId === noteId) {
           windowState = ws;
@@ -328,6 +424,7 @@
         globalLightweight = cfg.globalLightweightMode;
         compressImagesToWebp = cfg.compressImagesToWebp;
         webpQuality = cfg.webpQuality;
+        autoHideFormatToolbar = cfg.autoHideFormatToolbar;
       }),
       await api.onPresetsChanged(async () => {
         presets = await api.listThemePresets();
@@ -352,6 +449,8 @@
 
   onDestroy(() => {
     if (savedResetTimer) clearTimeout(savedResetTimer);
+    if (blurAutoHideTimer) clearTimeout(blurAutoHideTimer);
+    if (nativePickerResetTimer) clearTimeout(nativePickerResetTimer);
     void api.setNoteEditingState(noteId, false);
     void flushPendingSave();
     for (const unlisten of unlisteners) {
@@ -387,6 +486,9 @@
       {palette}
       {presets}
       {customTextures}
+      showFormatButton={!effectiveLightweight}
+      formatToolbarOpen={showFormatToolbar}
+      onToggleFormatToolbar={toggleFormatToolbar}
       onTitleChange={(title) => queuePatch({ title })}
       onDoubleClickBar={() => void handleToggleRollUp()}
       onDragEndSnap={() => void api.snapNoteWindow(noteId)}
@@ -576,6 +678,10 @@
             {compressImagesToWebp}
             {webpQuality}
             {palette}
+            showToolbar={showFormatToolbar}
+            onNativePickerActive={(active) => {
+              nativePickerActive = active;
+            }}
             onChange={(payload) =>
               queuePatch(
                 {

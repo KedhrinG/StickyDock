@@ -30,6 +30,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   localSyncFolder: "",
   autoSyncLocalFolder: true,
   appTheme: "system",
+  autoHideFormatToolbar: true,
 };
 
 class SettingsStore {

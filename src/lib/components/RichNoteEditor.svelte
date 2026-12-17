@@ -65,6 +65,8 @@
     compressImagesToWebp: boolean;
     webpQuality: number;
     palette: ContrastPalette;
+    showToolbar?: boolean;
+    onNativePickerActive?: (active: boolean) => void;
     onChange: (payload: EditorPayload) => void;
     onStyleChange: (patch: { fontFamily?: string; fontSize?: number }) => void;
   }
@@ -79,6 +81,8 @@
     compressImagesToWebp,
     webpQuality,
     palette,
+    showToolbar = false,
+    onNativePickerActive,
     onChange,
     onStyleChange,
   }: Props = $props();
@@ -113,6 +117,14 @@
   let acQueryLen = $state(0);
   let acTipTapRange = $state<{ from: number; to: number } | null>(null);
   let acRawRange = $state<{ start: number; end: number } | null>(null);
+
+  // Clean up sub-popovers whenever the formatting toolbar collapses
+  $effect(() => {
+    if (!showToolbar) {
+      showColorBar = false;
+      showEmojiPicker = false;
+    }
+  });
 
   // Force reactive toolbar refresh on TipTap transactions
   let txTick = $state(0);
@@ -596,11 +608,12 @@
 </script>
 
 <div class="relative flex min-h-0 flex-1 flex-col">
-  <!-- Compact Formatting Toolbar -->
-  <div
-    style="border-color: {palette.border}; background-color: {palette.headerBg};"
-    class="flex flex-wrap items-center gap-0.5 border-b px-1.5 py-1 text-[11px]"
-  >
+  {#if showToolbar}
+    <!-- Compact Formatting Toolbar -->
+    <div
+      style="border-color: {palette.border}; background-color: {palette.headerBg};"
+      class="flex flex-wrap items-center gap-0.5 border-b px-1.5 py-1 text-[11px]"
+    >
     <!-- Font Family & Size (applies to selection/cursor or empty note base) -->
     <select
       aria-label="Font Family"
@@ -745,7 +758,10 @@
     <div class="ml-auto flex items-center gap-0.5">
       <button
         type="button"
-        onclick={() => fileInputEl?.click()}
+        onclick={() => {
+          onNativePickerActive?.(true);
+          fileInputEl?.click();
+        }}
         title="Insert Image or Video"
         class="rounded p-1 transition hover:bg-current/10"
       >
@@ -773,10 +789,11 @@
         <span>{rawMode ? "MD" : "Rich"}</span>
       </button>
     </div>
-  </div>
+    </div>
+  {/if}
 
   <!-- Optional Text & Highlight Color Strip -->
-  {#if showColorBar && !rawMode}
+  {#if showToolbar && showColorBar && !rawMode}
     <div
       style="border-color: {palette.border}; background-color: {palette.headerBg};"
       class="flex flex-wrap items-center gap-2 border-b px-2 py-1 text-[10px]"
@@ -799,6 +816,7 @@
         <label
           title="Custom text color"
           onpointerdown={() => {
+            onNativePickerActive?.(true);
             if (editor) {
               savedColorSel = {
                 from: editor.state.selection.from,
@@ -821,6 +839,7 @@
               chain.setColor(e.currentTarget.value).run();
             }}
             onchange={(e) => {
+              onNativePickerActive?.(false);
               if (!editor) return;
               const chain = editor.chain().focus();
               if (savedColorSel) {
@@ -829,6 +848,7 @@
               chain.setColor(e.currentTarget.value).run();
               savedColorSel = null;
             }}
+            onblur={() => onNativePickerActive?.(false)}
             class="absolute inset-0 cursor-pointer opacity-0"
           />
         </label>
@@ -870,10 +890,12 @@
     multiple
     class="hidden"
     onchange={(e) => {
+      onNativePickerActive?.(false);
       const files = e.currentTarget.files;
       if (files) void handleFiles(files);
       e.currentTarget.value = "";
     }}
+    oncancel={() => onNativePickerActive?.(false)}
   />
 
   <!-- Editor Surface -->

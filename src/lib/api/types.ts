@@ -185,6 +185,7 @@ export interface AppSettings {
   localSyncFolder: string;
   autoSyncLocalFolder: boolean;
   appTheme: "system" | "light" | "dark";
+  autoHideFormatToolbar: boolean;
 }
 
 export interface ActiveProgramInfo {

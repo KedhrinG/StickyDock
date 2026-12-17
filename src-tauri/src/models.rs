@@ -284,6 +284,8 @@ pub struct AppSettings {
     pub auto_sync_local_folder: bool,
     #[serde(default = "default_app_theme")]
     pub app_theme: String,
+    #[serde(default = "default_true")]
+    pub auto_hide_format_toolbar: bool,
 }
 
 impl Default for AppSettings {
@@ -310,6 +312,7 @@ impl Default for AppSettings {
             local_sync_folder: String::new(),
             auto_sync_local_folder: true,
             app_theme: default_app_theme(),
+            auto_hide_format_toolbar: true,
         }
     }
 }

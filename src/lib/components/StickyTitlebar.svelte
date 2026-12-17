@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    ALargeSmall,
     ArrowUpToLine,
     ChevronDown,
     ChevronUp,
@@ -37,6 +38,9 @@
     palette: ContrastPalette;
     presets: ThemePreset[];
     customTextures: CustomTexture[];
+    showFormatButton?: boolean;
+    formatToolbarOpen?: boolean;
+    onToggleFormatToolbar?: () => void;
     onTitleChange: (title: string) => void;
     onDoubleClickBar: () => void;
     onDragEndSnap: () => void;
@@ -67,6 +71,9 @@
     palette,
     presets,
     customTextures,
+    showFormatButton = false,
+    formatToolbarOpen = false,
+    onToggleFormatToolbar,
     onTitleChange,
     onDoubleClickBar,
     onDragEndSnap,
@@ -245,7 +252,7 @@
   {#if !isRolledUp}
     <div
       style="border-color: {palette.border}; color: {palette.text};"
-      class="flex items-center border-b px-2.5 py-1"
+      class="flex items-center gap-1 border-b px-2.5 py-1"
     >
       <input
         type="text"
@@ -253,8 +260,25 @@
         oninput={(e) => onTitleChange(e.currentTarget.value)}
         placeholder="Untitled sticky note..."
         style="color: {palette.text}; caret-color: {palette.caretColor};"
-        class="w-full truncate bg-transparent text-xs font-bold outline-none placeholder:opacity-45"
+        class="min-w-0 flex-1 truncate bg-transparent text-xs font-bold outline-none placeholder:opacity-45"
       />
+      {#if showFormatButton}
+        <button
+          type="button"
+          onmousedown={(e) => e.preventDefault()}
+          onclick={() => onToggleFormatToolbar?.()}
+          aria-expanded={formatToolbarOpen}
+          aria-label={formatToolbarOpen ? "Hide formatting toolbar" : "Show formatting toolbar"}
+          title={formatToolbarOpen
+            ? "Hide Formatting Options (Ctrl+Shift+F)"
+            : "Formatting Options (Ctrl+Shift+F)"}
+          class="flex h-5 w-5 shrink-0 items-center justify-center rounded transition {formatToolbarOpen
+            ? 'bg-amber-400 text-slate-900'
+            : 'opacity-65 hover:bg-black/10 hover:opacity-100'}"
+        >
+          <ALargeSmall class="h-3.5 w-3.5" />
+        </button>
+      {/if}
     </div>
   {/if}
 

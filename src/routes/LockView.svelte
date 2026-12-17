@@ -258,6 +258,13 @@
             {/if}
           </div>
         </div>
+
+        <div class="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200/90">
+          <AlertCircle class="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+          <span>
+            <strong class="text-amber-200">Local-only encryption:</strong> Protects local files on this PC only. Cloud/folder-synced copies are not encrypted, and encryption keys stay local so vault encryption won't work across multiple machines.
+          </span>
+        </div>
       {:else}
         <button
           type="button"

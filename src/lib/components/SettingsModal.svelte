@@ -599,6 +599,13 @@
           </span>
         </div>
 
+        <div class="flex items-start gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 p-2.5 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
+          <ShieldAlert class="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+          <span>
+            <strong>Local-only encryption:</strong> Vault Lock only encrypts local files on this PC. If you use Folder Sync (OneDrive/Dropbox/shared folders) or Google Drive Sync, those synced copies are not encrypted and vault encryption does not carry across multiple machines because keys are stored locally.
+          </span>
+        </div>
+
         {#if vaultError}
           <div class="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-2.5 text-xs text-red-600 dark:text-red-300">
             <AlertCircle class="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -1010,6 +1017,24 @@
           <input
             type="checkbox"
             bind:checked={draft.globalLightweightMode}
+            class="h-4 w-4 accent-amber-400"
+          />
+        </label>
+
+        <label
+          class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 dark:border-slate-800"
+        >
+          <div>
+            <div class="font-medium text-slate-900 dark:text-slate-100">
+              Auto-Hide Note Formatting Toolbar
+            </div>
+            <div class="text-xs text-slate-500">
+              Automatically tuck away the rich formatting bar when you click outside a sticky note
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            bind:checked={draft.autoHideFormatToolbar}
             class="h-4 w-4 accent-amber-400"
           />
         </label>
