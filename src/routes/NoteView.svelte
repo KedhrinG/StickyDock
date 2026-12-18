@@ -21,6 +21,7 @@
     ThemePreset,
     ZLayer,
   } from "../lib/api/types";
+  import { hexToRgb } from "../lib/utils/color";
   import { getContrastPalette } from "../lib/utils/contrast";
   import { getTextureStyle, parseTextureSpec } from "../lib/utils/textures";
   import { searchEmojis, type NotoEmojiEntry } from "../lib/emoji/notoData";
@@ -90,6 +91,13 @@
   let nativePickerResetTimer: ReturnType<typeof setTimeout> | undefined;
 
   const palette = $derived(getContrastPalette(note?.colorHex ?? "#FEF08A"));
+  const noteBgColor = $derived.by(() => {
+    const hex = note?.colorHex ?? "#FEF08A";
+    const op = note?.opacity ?? 1;
+    if (op >= 0.999) return hex;
+    const { r, g, b } = hexToRgb(hex);
+    return `rgba(${r}, ${g}, ${b}, ${op})`;
+  });
   const isRolledUp = $derived(Boolean(windowState?.isRolledUp));
   const zLayer = $derived<ZLayer>(windowState?.zLayer ?? "normal");
   const effectiveLightweight = $derived(
@@ -461,15 +469,15 @@
 
 {#if note}
   <div
-    style="background-color: {note.colorHex}; color: {palette.text}; border-color: {palette.border}; opacity: {note.opacity};"
-    class="relative flex h-full w-full flex-col overflow-hidden rounded-none border {effectiveLightweight
+    style="background-color: {noteBgColor}; color: {palette.text}; border-color: {palette.border};"
+    class="relative isolate flex h-full w-full flex-col overflow-hidden rounded-none border {effectiveLightweight
       ? ''
       : 'shadow-lg'}"
   >
     {#if textureStyle}
       <div
         class="pointer-events-none absolute inset-0 z-0"
-        style="{textureStyle} opacity: {texSpec.opacity / 100};"
+        style="{textureStyle} opacity: {(texSpec.opacity / 100) * note.opacity};"
       ></div>
     {/if}
     <div class="relative z-10 flex min-h-0 flex-1 flex-col">

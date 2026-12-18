@@ -15,9 +15,12 @@ body,
   padding: 0;
 }
 
+html.is-floating-note,
+html.is-floating-note body,
 body.is-floating-note,
 body.is-floating-note #app {
   background: transparent !important;
+  background-color: transparent !important;
   overflow: hidden;
 }
 

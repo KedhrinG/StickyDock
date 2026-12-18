@@ -49,11 +49,9 @@
   });
 
   $effect(() => {
-    if (route.name === "note" || route.name === "popup") {
-      document.body.classList.add("is-floating-note");
-    } else {
-      document.body.classList.remove("is-floating-note");
-    }
+    const isFloating = route.name === "note" || route.name === "popup";
+    document.documentElement.classList.toggle("is-floating-note", isFloating);
+    document.body.classList.toggle("is-floating-note", isFloating);
   });
 
   function navigateTo(hash: string) {

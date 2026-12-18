@@ -899,7 +899,7 @@
   />
 
   <!-- Editor Surface -->
-  <div class="relative min-h-0 flex-1 overflow-y-auto">
+  <div class="relative min-h-0 flex-1 overflow-y-auto [contain:layout_paint]">
     {#if rawMode}
       <textarea
         bind:this={rawTextareaEl}
