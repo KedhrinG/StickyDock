@@ -42,7 +42,29 @@ pub struct AppState {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    windowing::win32::set_process_app_user_model_id();
+    if windowing::win32::try_forward_to_existing_instance() {
+        std::process::exit(0);
+    }
+    windowing::win32::attach_parent_console_in_debug();
+
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            let action = windowing::parse_launch_action(args.iter().skip(1));
+            let handle = app.clone();
+            std::thread::spawn(move || {
+                let main_handle = handle.clone();
+                let _ = handle.run_on_main_thread(move || match action {
+                    windowing::LaunchAction::NewNote => {
+                        windowing::create_and_open_quick_note(&main_handle);
+                    }
+                    windowing::LaunchAction::OpenDock => {
+                        let _ = windowing::show_dock_window(&main_handle);
+                    }
+                    windowing::LaunchAction::Minimized => {}
+                });
+            });
+        }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
@@ -50,6 +72,8 @@ pub fn run() {
             media::handle_sdmedia_protocol(ctx.app_handle(), request)
         })
         .setup(|app| {
+            windowing::win32::allow_single_instance_uipi();
+
             let app_data_dir = app
                 .path()
                 .app_data_dir()
@@ -97,11 +121,14 @@ pub fn run() {
             auto_sync.spawn_worker(app.handle().clone());
             commands::settings::apply_window_theme(app.handle(), &initial_settings.app_theme);
 
+            let launch_action = windowing::parse_launch_action(std::env::args().skip(1));
+
             if let Some(dock_win) = app.get_webview_window(windowing::DOCK_LABEL) {
                 install_session_lock_listener(&dock_win, app.handle().clone());
 
-                let start_minimized = std::env::args().any(|a| a == "--minimized");
-                if start_minimized {
+                let should_hide_dock = launch_action == windowing::LaunchAction::Minimized
+                    || (launch_action == windowing::LaunchAction::NewNote && !is_encrypted);
+                if should_hide_dock {
                     let _ = dock_win.hide();
                 }
 
@@ -129,9 +156,18 @@ pub fn run() {
                 eprintln!("[StickyDock] Tray setup warning: {err}");
             }
 
+            std::thread::spawn(|| {
+                if let Err(err) = windowing::win32::register_taskbar_jump_list() {
+                    eprintln!("[StickyDock] Jump List setup warning: {err}");
+                }
+            });
+
             hotkeys::register_hotkeys(app.handle(), &initial_settings.hotkeys);
             if !is_encrypted {
                 windowing::restore_open_notes(app.handle());
+                if launch_action == windowing::LaunchAction::NewNote {
+                    windowing::create_and_open_quick_note(app.handle());
+                }
             }
 
             Ok(())

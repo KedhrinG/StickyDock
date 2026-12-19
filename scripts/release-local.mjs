@@ -17,10 +17,11 @@ Usage:
   npm run release:local -- <patch|minor|major|X.Y.Z|current> [options]
 
 Options:
-  --notes "<text>"    Custom GitHub release notes text
-  --broker "<url>"    Override Google OAuth broker URL (default: ${DEFAULT_BROKER_URL})
-  --skip-git          Skip git commit, tag, and push (only build & upload release)
-  -h, --help          Show this help message
+  --notes "<text>"      Custom GitHub release notes text
+  --notes-file "<path>" Read GitHub release notes from a UTF-8 file
+  --broker "<url>"      Override Google OAuth broker URL (default: ${DEFAULT_BROKER_URL})
+  --skip-git            Skip git commit, tag, and push (only build & upload release)
+  -h, --help            Show this help message
 
 Examples:
   npm run release:local -- patch
@@ -31,6 +32,7 @@ Examples:
 function parseArgs(argv) {
   let versionArg = null;
   let notes = null;
+  let notesFile = null;
   let broker = process.env.STICKYDOCK_AUTH_BROKER_URL || DEFAULT_BROKER_URL;
   let skipGit = false;
 
@@ -49,6 +51,14 @@ function parseArgs(argv) {
       notes = argv[i];
     } else if (a.startsWith("--notes=")) {
       notes = a.slice("--notes=".length);
+    } else if (a === "--notes-file") {
+      i += 1;
+      if (i >= argv.length) {
+        throw new Error("--notes-file requires a value");
+      }
+      notesFile = argv[i];
+    } else if (a.startsWith("--notes-file=")) {
+      notesFile = a.slice("--notes-file=".length);
     } else if (a === "--broker") {
       i += 1;
       if (i >= argv.length) {
@@ -74,6 +84,7 @@ function parseArgs(argv) {
   return {
     versionArg,
     notes,
+    notesFile,
     broker: broker.trim().replace(/\/+$/, ""),
     skipGit,
   };
@@ -144,9 +155,22 @@ function main() {
   const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8"));
   const version = pkg.version;
   const tagName = `v${version}`;
-  const releaseNotes =
-    opts.notes ||
-    `Windows installers and auto-updater manifest (\`latest.json\`) for StickyDock ${tagName}.`;
+  let releaseNotes = `Windows installers and auto-updater manifest (\`latest.json\`) for StickyDock ${tagName}.`;
+  if (opts.notesFile) {
+    const resolvedNotesFile = path.resolve(rootDir, opts.notesFile);
+    if (!fs.existsSync(resolvedNotesFile)) {
+      throw new Error(`Notes file not found: ${resolvedNotesFile}`);
+    }
+    const fileText = fs.readFileSync(resolvedNotesFile, "utf8").trim();
+    if (fileText) {
+      releaseNotes = fileText;
+    }
+  } else if (opts.notes) {
+    const normalized = opts.notes.replace(/\\n/g, "\n").trim();
+    if (normalized) {
+      releaseNotes = normalized;
+    }
+  }
 
   try {
     execFileSync("gh", ["release", "view", tagName, "--repo", REPO], {

@@ -33,6 +33,7 @@
     UpdaterAuthInfo,
     VaultStatus,
   } from "../api/types";
+  import UpdateNotesTooltip from "./UpdateNotesTooltip.svelte";
 
   interface Props {
     settings: AppSettings;
@@ -1474,6 +1475,12 @@
           </button>
 
           {#if updateResult?.available}
+            <UpdateNotesTooltip
+              version={updateResult.version}
+              notes={updateResult.notes}
+              align="left"
+              placement="top"
+            />
             <button
               type="button"
               disabled={updateInstalling}
@@ -1498,12 +1505,6 @@
               class="h-full bg-emerald-500 transition-all"
               style="width: {updateProgress}%"
             ></div>
-          </div>
-        {/if}
-
-        {#if updateResult?.available && updateResult.notes}
-          <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 text-[11px] whitespace-pre-wrap text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
-            {updateResult.notes}
           </div>
         {/if}
 

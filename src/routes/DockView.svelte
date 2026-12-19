@@ -22,6 +22,7 @@
   import AboutModal from "../lib/components/AboutModal.svelte";
   import ThemePresetsModal from "../lib/components/ThemePresetsModal.svelte";
   import ConflictModal from "../lib/components/ConflictModal.svelte";
+  import UpdateNotesTooltip from "../lib/components/UpdateNotesTooltip.svelte";
 
   interface Props {
     onLockNavigate: () => void;
@@ -339,6 +340,12 @@
         </span>
       </div>
       <div class="flex items-center gap-2">
+        <UpdateNotesTooltip
+          version={availableUpdate.version}
+          notes={availableUpdate.notes}
+          align="right"
+          placement="bottom"
+        />
         <button
           type="button"
           disabled={updateInstalling}

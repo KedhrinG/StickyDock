@@ -4,9 +4,8 @@ use tauri::{
     AppHandle, Emitter, Manager,
 };
 
-use crate::db::{notes, settings};
+use crate::db::settings;
 use crate::error::{AppError, AppResult};
-use crate::models::CreateNoteInput;
 use crate::windowing;
 use crate::AppState;
 
@@ -53,22 +52,7 @@ pub fn setup_tray(app: &AppHandle) -> AppResult<()> {
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
             "new_note" => {
-                let st = app.state::<AppState>();
-                if !st.db.is_open() {
-                    if let Some(dock) = app.get_webview_window(windowing::DOCK_LABEL) {
-                        let _ = dock.show();
-                        let _ = dock.set_focus();
-                    }
-                    return;
-                }
-                let enriched = crate::commands::notes::enrich_create_input_with_program(
-                    &st,
-                    CreateNoteInput::default(),
-                );
-                if let Ok(note) = notes::create_note(&st.db, enriched) {
-                    let _ = windowing::open_note_window(app, &note.id);
-                    windowing::emit_notes_changed(app, "created", Some(&note.id));
-                }
+                windowing::create_and_open_quick_note(app);
             }
             "toggle_dock" => {
                 let _ = windowing::toggle_dock(app);

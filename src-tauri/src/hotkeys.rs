@@ -1,8 +1,8 @@
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
-use crate::db::{notes, settings};
-use crate::models::{CreateNoteInput, HotkeyConfig};
+use crate::db::settings;
+use crate::models::HotkeyConfig;
 use crate::windowing;
 use crate::AppState;
 
@@ -29,22 +29,7 @@ pub fn register_hotkeys(app: &AppHandle, config: &HotkeyConfig) {
     let _ = gs.unregister_all();
 
     register_one(app, &config.new_note, |app_handle| {
-        let st = app_handle.state::<AppState>();
-        if !st.db.is_open() {
-            if let Some(dock) = app_handle.get_webview_window(windowing::DOCK_LABEL) {
-                let _ = dock.show();
-                let _ = dock.set_focus();
-            }
-            return;
-        }
-        let enriched = crate::commands::notes::enrich_create_input_with_program(
-            &st,
-            CreateNoteInput::default(),
-        );
-        if let Ok(note) = notes::create_note(&st.db, enriched) {
-            let _ = windowing::open_note_window(app_handle, &note.id);
-            windowing::emit_notes_changed(app_handle, "created", Some(&note.id));
-        }
+        windowing::create_and_open_quick_note(app_handle);
     });
 
     register_one(app, &config.toggle_dock, |app_handle| {

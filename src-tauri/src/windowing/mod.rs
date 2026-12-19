@@ -11,7 +11,9 @@ use tauri::{
 
 use crate::db::{notes, now_unix_secs, settings, window_state};
 use crate::error::{AppError, AppResult};
-use crate::models::{LocalWindowState, NotesChangedEvent, UpdateNoteInput, ZLayer};
+use crate::models::{
+    CreateNoteInput, LocalWindowState, NotesChangedEvent, UpdateNoteInput, ZLayer,
+};
 use crate::AppState;
 
 pub const DOCK_LABEL: &str = "dock";
@@ -19,6 +21,54 @@ pub const TRAY_POPUP_LABEL: &str = "tray-popup";
 pub const ROLLED_UP_HEIGHT: f64 = 38.0;
 const SNAP_THRESHOLD_PX: f64 = 14.0;
 const GEOMETRY_DEBOUNCE_MS: u64 = 180;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LaunchAction {
+    OpenDock,
+    NewNote,
+    Minimized,
+}
+
+pub fn parse_launch_action<I, S>(args: I) -> LaunchAction
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str>,
+{
+    let mut minimized = false;
+    for arg in args {
+        match arg.as_ref() {
+            "--new-note" => return LaunchAction::NewNote,
+            "--minimized" => minimized = true,
+            _ => {}
+        }
+    }
+    if minimized {
+        LaunchAction::Minimized
+    } else {
+        LaunchAction::OpenDock
+    }
+}
+
+pub fn create_and_open_quick_note(app: &AppHandle) {
+    let st = app.state::<AppState>();
+    if !st.db.is_open() {
+        let _ = show_dock_window(app);
+        return;
+    }
+    let lightweight = settings::get_settings(&st.db)
+        .map(|s| s.global_lightweight_mode)
+        .unwrap_or(false);
+    let input = CreateNoteInput {
+        is_lightweight: Some(lightweight),
+        ..Default::default()
+    };
+    let enriched = crate::commands::notes::enrich_create_input_with_program(&st, input);
+    if let Ok(note) = notes::create_note(&st.db, enriched) {
+        let _ = open_note_window(app, &note.id);
+        emit_notes_changed(app, "created", Some(&note.id));
+        st.auto_sync.trigger();
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MonitorRect {
@@ -383,8 +433,11 @@ fn open_note_window_impl(
 
     win32::disable_rounded_corners(&window);
     win32::apply_z_layer(&window, ws.z_layer)?;
-    if !focus && ws.z_layer == ZLayer::Normal {
+    if ws.z_layer == ZLayer::Normal {
         let _ = win32::raise_window_no_activate(&window);
+    }
+    if focus {
+        let _ = window.set_focus();
     }
     app_state.notes_hidden.store(false, Ordering::SeqCst);
     if restored_from_desktop {
@@ -940,5 +993,23 @@ mod tests {
         assert!(w3 <= 800.0 - 24.0);
         assert!(h3 <= 600.0 - 24.0);
         assert!(x3 >= 16.0 && y3 >= 16.0);
+    }
+
+    #[test]
+    fn test_parse_launch_action() {
+        assert_eq!(parse_launch_action::<[&str; 0], _>([]), LaunchAction::OpenDock);
+        assert_eq!(
+            parse_launch_action(["--minimized"]),
+            LaunchAction::Minimized
+        );
+        assert_eq!(parse_launch_action(["--new-note"]), LaunchAction::NewNote);
+        assert_eq!(
+            parse_launch_action(["--minimized", "--new-note"]),
+            LaunchAction::NewNote
+        );
+        assert_eq!(
+            parse_launch_action(["--unknown-flag"]),
+            LaunchAction::OpenDock
+        );
     }
 }
