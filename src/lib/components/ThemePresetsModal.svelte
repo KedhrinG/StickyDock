@@ -32,7 +32,6 @@
   let textureId = $state("dot_grid");
   let fontFamily = $state("system-ui");
   let fontSize = $state(14);
-  let opacity = $state(1.0);
   let defaultLightweight = $state(false);
   let includeBuiltinOnExport = $state(false);
 
@@ -60,7 +59,6 @@
     textureId = p.textureId;
     fontFamily = p.fontFamily;
     fontSize = p.fontSize;
-    opacity = p.opacity;
     defaultLightweight = p.defaultLightweight;
   }
 
@@ -75,7 +73,7 @@
         textureId,
         fontFamily,
         fontSize,
-        opacity,
+        opacity: 1.0,
         defaultLightweight,
       });
       editingId = saved.id;
@@ -254,7 +252,7 @@
               <div class="min-w-0">
                 <div class="truncate text-xs font-bold">{preset.name}</div>
                 <div class="text-[10px] opacity-75">
-                  {preset.colorHex} · {preset.textureId} · {Math.round(preset.opacity * 100)}%
+                  {preset.colorHex} · {preset.textureId}
                 </div>
               </div>
               <div class="flex shrink-0 items-center gap-1">
@@ -343,7 +341,7 @@
 
         <!-- Live Preview Sticky -->
         <div
-          style="background-color: {colorHex}; color: {previewPalette.text}; border-color: {previewPalette.border}; opacity: {opacity}; font-family: {fontFamily}; font-size: {fontSize}px; {previewTexStyle}"
+          style="background-color: {colorHex}; color: {previewPalette.text}; border-color: {previewPalette.border}; font-family: {fontFamily}; font-size: {fontSize}px; {previewTexStyle}"
           class="rounded-xl border p-3.5 shadow-sm transition"
         >
           <div class="mb-1 text-xs font-bold">{name || "Preset Preview"}</div>
@@ -426,21 +424,6 @@
               class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
           </label>
-        </div>
-
-        <div class="text-xs">
-          <div class="mb-1 flex justify-between font-medium text-slate-600 dark:text-slate-300">
-            <span>Opacity</span>
-            <span>{Math.round(opacity * 100)}%</span>
-          </div>
-          <input
-            type="range"
-            min="0.2"
-            max="1"
-            step="0.05"
-            bind:value={opacity}
-            class="w-full accent-amber-400"
-          />
         </div>
 
         <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-300">

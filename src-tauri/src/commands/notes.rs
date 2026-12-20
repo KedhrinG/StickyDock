@@ -69,6 +69,7 @@ pub fn update_note(
 ) -> AppResult<Note> {
     let updated = db_notes::update_note(&state.db, &note_id, patch)?;
     windowing::update_note_window_title(&app, &updated.id, &updated.title);
+    windowing::update_note_window_background(&app, &updated.id, &updated.color_hex);
     windowing::emit_notes_changed(&app, "updated", Some(&updated.id));
     state.auto_sync.trigger();
     Ok(updated)

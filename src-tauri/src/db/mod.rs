@@ -69,6 +69,10 @@ impl Database {
         )?;
 
         conn.execute_batch(SCHEMA_SQL)?;
+        conn.execute(
+            "UPDATE theme_presets SET opacity = 1.0 WHERE opacity < 1.0",
+            [],
+        )?;
         Ok(())
     }
 

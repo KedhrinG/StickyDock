@@ -171,7 +171,7 @@ pub fn create_note(db: &Database, input: CreateNoteInput) -> AppResult<Note> {
         texture_id: input.texture_id.unwrap_or_else(|| "none".to_string()),
         font_family: input.font_family.unwrap_or_else(|| "system-ui".to_string()),
         font_size: input.font_size.unwrap_or(14).clamp(10, 32),
-        opacity: input.opacity.unwrap_or(1.0).clamp(0.2, 1.0),
+        opacity: 1.0,
         theme_preset_id: input.theme_preset_id,
         is_pinned: input.is_pinned.unwrap_or(false),
         is_archived: false,
@@ -366,9 +366,8 @@ pub fn update_note(db: &Database, note_id: &str, patch: UpdateNoteInput) -> AppR
         if let Some(font_size) = patch.font_size {
             note.font_size = font_size.clamp(10, 32);
         }
-        if let Some(opacity) = patch.opacity {
-            note.opacity = opacity.clamp(0.2, 1.0);
-        }
+        let _ = patch.opacity;
+        note.opacity = 1.0;
         if let Some(theme_preset_id) = patch.theme_preset_id {
             note.theme_preset_id = theme_preset_id;
         }
@@ -535,7 +534,7 @@ pub fn duplicate_note(db: &Database, note_id: &str) -> AppResult<Note> {
             texture_id: Some(source.texture_id),
             font_family: Some(source.font_family),
             font_size: Some(source.font_size),
-            opacity: Some(source.opacity),
+            opacity: Some(1.0),
             theme_preset_id: source.theme_preset_id,
             tags: Some(source.tags),
             is_pinned: Some(false),

@@ -5,8 +5,8 @@ use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use tauri::{
-    AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Position, Size, WebviewUrl,
-    WebviewWindow, WebviewWindowBuilder, WindowEvent,
+    window::Color, AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Position, Size,
+    WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
 use crate::db::{notes, now_unix_secs, settings, window_state};
@@ -208,9 +208,34 @@ pub fn format_note_window_title(title: &str) -> String {
     }
 }
 
+pub fn parse_hex_to_color(hex: &str) -> Color {
+    let trimmed = hex.trim().trim_start_matches('#');
+    let expanded = if trimmed.len() == 3 && trimmed.chars().all(|c| c.is_ascii_hexdigit()) {
+        trimmed
+            .chars()
+            .flat_map(|c| [c, c])
+            .collect::<String>()
+    } else if trimmed.len() == 6 && trimmed.chars().all(|c| c.is_ascii_hexdigit()) {
+        trimmed.to_string()
+    } else {
+        return Color(0xFE, 0xF0, 0x8A, 255);
+    };
+
+    let r = u8::from_str_radix(&expanded[0..2], 16).unwrap_or(0xFE);
+    let g = u8::from_str_radix(&expanded[2..4], 16).unwrap_or(0xF0);
+    let b = u8::from_str_radix(&expanded[4..6], 16).unwrap_or(0x8A);
+    Color(r, g, b, 255)
+}
+
 pub fn update_note_window_title(app: &AppHandle, note_id: &str, title: &str) {
     if let Some(win) = app.get_webview_window(&note_window_label(note_id)) {
         let _ = win.set_title(&format_note_window_title(title));
+    }
+}
+
+pub fn update_note_window_background(app: &AppHandle, note_id: &str, color_hex: &str) {
+    if let Some(win) = app.get_webview_window(&note_window_label(note_id)) {
+        let _ = win.set_background_color(Some(parse_hex_to_color(color_hex)));
     }
 }
 
@@ -352,11 +377,17 @@ fn open_note_window_impl(
     let show_in_taskbar = settings::get_settings(&app_state.db)
         .map(|s| s.show_notes_in_taskbar)
         .unwrap_or(true);
-    let win_title = notes::get_note_optional(&app_state.db, note_id)
+    let note_opt = notes::get_note_optional(&app_state.db, note_id)
         .ok()
-        .flatten()
+        .flatten();
+    let win_title = note_opt
+        .as_ref()
         .map(|n| format_note_window_title(&n.title))
         .unwrap_or_else(|| format_note_window_title(""));
+    let bg_color = note_opt
+        .as_ref()
+        .map(|n| parse_hex_to_color(&n.color_hex))
+        .unwrap_or_else(|| parse_hex_to_color("#FEF08A"));
 
     let mut restored_from_desktop = false;
     if focus && ws.z_layer == ZLayer::Desktop {
@@ -395,6 +426,7 @@ fn open_note_window_impl(
 
     if let Some(existing) = app.get_webview_window(&label) {
         let _ = existing.set_title(&win_title);
+        let _ = existing.set_background_color(Some(bg_color));
         let _ = existing.set_skip_taskbar(!show_in_taskbar);
         if clamped {
             let _ = existing.set_position(Position::Logical(LogicalPosition::new(vx, vy)));
@@ -420,7 +452,8 @@ fn open_note_window_impl(
     let window = WebviewWindowBuilder::new(app, &label, WebviewUrl::App(route.into()))
         .title(&win_title)
         .decorations(false)
-        .transparent(true)
+        .transparent(false)
+        .background_color(bg_color)
         .skip_taskbar(!show_in_taskbar)
         .resizable(true)
         .focused(focus)
@@ -1011,5 +1044,14 @@ mod tests {
             parse_launch_action(["--unknown-flag"]),
             LaunchAction::OpenDock
         );
+    }
+
+    #[test]
+    fn test_parse_hex_to_color() {
+        assert_eq!(parse_hex_to_color("#1E293B"), Color(0x1E, 0x29, 0x3B, 255));
+        assert_eq!(parse_hex_to_color("fef08a"), Color(0xFE, 0xF0, 0x8A, 255));
+        assert_eq!(parse_hex_to_color("#abc"), Color(0xAA, 0xBB, 0xCC, 255));
+        assert_eq!(parse_hex_to_color("invalid"), Color(0xFE, 0xF0, 0x8A, 255));
+        assert_eq!(parse_hex_to_color("#1234"), Color(0xFE, 0xF0, 0x8A, 255));
     }
 }

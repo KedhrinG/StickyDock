@@ -175,6 +175,10 @@ pub struct ThemePreset {
     pub updated_at: i64,
 }
 
+fn default_full_opacity() -> f64 {
+    1.0
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SaveThemePresetInput {
@@ -184,6 +188,7 @@ pub struct SaveThemePresetInput {
     pub texture_id: String,
     pub font_family: String,
     pub font_size: i64,
+    #[serde(default = "default_full_opacity")]
     pub opacity: f64,
     pub default_lightweight: bool,
 }

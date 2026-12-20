@@ -19,6 +19,13 @@ html.is-floating-note,
 html.is-floating-note body,
 body.is-floating-note,
 body.is-floating-note #app {
+  overflow: hidden;
+}
+
+html.is-tray-popup,
+html.is-tray-popup body,
+body.is-tray-popup,
+body.is-tray-popup #app {
   background: transparent !important;
   background-color: transparent !important;
   overflow: hidden;

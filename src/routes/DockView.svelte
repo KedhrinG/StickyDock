@@ -229,7 +229,7 @@
         textureId: preset.textureId,
         fontFamily: preset.fontFamily,
         fontSize: preset.fontSize,
-        opacity: preset.opacity,
+        opacity: 1.0,
         themePresetId: preset.id,
         isLightweight:
           preset.defaultLightweight ||

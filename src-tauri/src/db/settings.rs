@@ -122,7 +122,8 @@ pub fn save_theme_preset(db: &Database, input: SaveThemePresetInput) -> AppResul
     }
     let color_hex = normalize_hex_color(&input.color_hex)?;
     let font_size = input.font_size.clamp(10, 32);
-    let opacity = input.opacity.clamp(0.2, 1.0);
+    let _ = input.opacity;
+    let opacity = 1.0;
     let texture_id = if input.texture_id.trim().is_empty() {
         "none".to_string()
     } else {
@@ -356,6 +357,7 @@ mod tests {
         let db1 = Database::open_in_memory(None).expect("open db1");
         let initial = list_theme_presets(&db1).expect("list builtin presets");
         assert!(initial.len() >= 6);
+        assert!(initial.iter().all(|p| (p.opacity - 1.0).abs() < f64::EPSILON));
 
         let created = save_theme_preset(
             &db1,
@@ -372,6 +374,7 @@ mod tests {
         )
         .expect("save custom preset");
         assert_eq!(created.color_hex, "#0F172A");
+        assert_eq!(created.opacity, 1.0);
         assert!(!created.is_builtin);
         assert_eq!(sync_queue::pending_count(&db1).unwrap(), 1);
 

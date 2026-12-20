@@ -21,7 +21,6 @@
     ThemePreset,
     ZLayer,
   } from "../lib/api/types";
-  import { hexToRgb } from "../lib/utils/color";
   import { getContrastPalette } from "../lib/utils/contrast";
   import { getTextureStyle, parseTextureSpec } from "../lib/utils/textures";
   import { searchEmojis, type NotoEmojiEntry } from "../lib/emoji/notoData";
@@ -91,12 +90,11 @@
   let nativePickerResetTimer: ReturnType<typeof setTimeout> | undefined;
 
   const palette = $derived(getContrastPalette(note?.colorHex ?? "#FEF08A"));
-  const noteBgColor = $derived.by(() => {
-    const hex = note?.colorHex ?? "#FEF08A";
-    const op = note?.opacity ?? 1;
-    if (op >= 0.999) return hex;
-    const { r, g, b } = hexToRgb(hex);
-    return `rgba(${r}, ${g}, ${b}, ${op})`;
+  const noteBgColor = $derived(note?.colorHex ?? "#FEF08A");
+
+  $effect(() => {
+    document.documentElement.style.backgroundColor = noteBgColor;
+    document.body.style.backgroundColor = noteBgColor;
   });
   const isRolledUp = $derived(Boolean(windowState?.isRolledUp));
   const zLayer = $derived<ZLayer>(windowState?.zLayer ?? "normal");
@@ -477,7 +475,7 @@
     {#if textureStyle}
       <div
         class="pointer-events-none absolute inset-0 z-0"
-        style="{textureStyle} opacity: {(texSpec.opacity / 100) * note.opacity};"
+        style="{textureStyle} opacity: {texSpec.opacity / 100};"
       ></div>
     {/if}
     <div class="relative z-10 flex min-h-0 flex-1 flex-col">
@@ -485,7 +483,6 @@
       title={note.title}
       colorHex={note.colorHex}
       textureId={note.textureId}
-      opacity={note.opacity}
       isPinned={note.isPinned}
       autoSurface={note.autoSurface}
       isLightweight={note.isLightweight}
@@ -517,7 +514,6 @@
       }}
       onColorChange={(colorHex) => queuePatch({ colorHex }, true)}
       onTextureChange={(textureId) => queuePatch({ textureId }, true)}
-      onOpacityChange={(opacity) => queuePatch({ opacity })}
       onToggleLightweight={() => {
         confirmFlatten = false;
         queuePatch({ isLightweight: !note?.isLightweight }, true);
@@ -529,7 +525,7 @@
             textureId: preset.textureId,
             fontFamily: preset.fontFamily,
             fontSize: preset.fontSize,
-            opacity: preset.opacity,
+            opacity: 1.0,
             themePresetId: preset.id,
             isLightweight: preset.defaultLightweight,
           },
@@ -543,7 +539,7 @@
           textureId: note.textureId,
           fontFamily: note.fontFamily,
           fontSize: note.fontSize,
-          opacity: note.opacity,
+          opacity: 1.0,
           defaultLightweight: note.isLightweight,
         });
       }}

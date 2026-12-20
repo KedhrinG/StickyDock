@@ -29,7 +29,6 @@
     title: string;
     colorHex: string;
     textureId: string;
-    opacity: number;
     isPinned: boolean;
     autoSurface?: boolean;
     isLightweight: boolean;
@@ -51,7 +50,6 @@
     onCloseWindow: () => void;
     onColorChange: (hex: string) => void;
     onTextureChange: (textureId: string) => void;
-    onOpacityChange: (opacity: number) => void;
     onToggleLightweight: () => void;
     onApplyPreset: (preset: ThemePreset) => void;
     onSavePreset: (name: string) => Promise<void>;
@@ -62,7 +60,6 @@
     title,
     colorHex,
     textureId,
-    opacity,
     isPinned,
     autoSurface = false,
     isLightweight,
@@ -84,7 +81,6 @@
     onCloseWindow,
     onColorChange,
     onTextureChange,
-    onOpacityChange,
     onToggleLightweight,
     onApplyPreset,
     onSavePreset,
@@ -402,22 +398,6 @@
             isDarkSurface={palette.isDark}
             onChange={onColorChange}
           />
-
-          <div>
-            <div class="mb-1 flex items-center justify-between text-[11px] font-semibold opacity-75">
-              <span>Opacity</span>
-              <span>{Math.round(opacity * 100)}%</span>
-            </div>
-            <input
-              type="range"
-              min="0.2"
-              max="1"
-              step="0.05"
-              value={opacity}
-              oninput={(e) => onOpacityChange(parseFloat(e.currentTarget.value))}
-              class="w-full accent-amber-400"
-            />
-          </div>
 
           <button
             type="button"

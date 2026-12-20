@@ -49,9 +49,12 @@
   });
 
   $effect(() => {
-    const isFloating = route.name === "note" || route.name === "popup";
-    document.documentElement.classList.toggle("is-floating-note", isFloating);
-    document.body.classList.toggle("is-floating-note", isFloating);
+    const isNote = route.name === "note";
+    const isPopup = route.name === "popup";
+    document.documentElement.classList.toggle("is-floating-note", isNote);
+    document.body.classList.toggle("is-floating-note", isNote);
+    document.documentElement.classList.toggle("is-tray-popup", isPopup);
+    document.body.classList.toggle("is-tray-popup", isPopup);
   });
 
   function navigateTo(hash: string) {

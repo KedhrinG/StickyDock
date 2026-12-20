@@ -164,7 +164,7 @@ VALUES
     ('preset-sky',      'Soft Sky',      '#BAE6FD', 'none', 'system-ui', 14, 1.0, 0, 1, 3, 1700000000),
     ('preset-rose',     'Rose Quartz',   '#FECDD3', 'none', 'system-ui', 14, 1.0, 0, 1, 4, 1700000000),
     ('preset-lavender', 'Lavender Mist', '#DDD6FE', 'none', 'system-ui', 14, 1.0, 0, 1, 5, 1700000000),
-    ('preset-slate',    'Charcoal Slate','#1E293B', 'none', 'system-ui', 14, 0.96, 0, 1, 6, 1700000000);
+    ('preset-slate',    'Charcoal Slate','#1E293B', 'none', 'system-ui', 14, 1.0, 0, 1, 6, 1700000000);
 
 CREATE TABLE IF NOT EXISTS custom_textures (
     id TEXT PRIMARY KEY NOT NULL,
