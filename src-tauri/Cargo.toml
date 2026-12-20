@@ -1,6 +1,6 @@
 [package]
 name = "stickydock"
-version = "1.0.3"
+version = "1.0.4"
 description = "Ultra-lightweight offline-first Windows desktop sticky note application"
 authors = ["StickyDock Contributors"]
 edition = "2021"
